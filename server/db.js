@@ -37,6 +37,26 @@ export async function applySchema(db) {
   await db.query(sql)
 }
 
+/** Create tables if needed; load demo data if the database has no products yet. */
+export async function ensureDatabase(db, today) {
+  const countProducts = async () => (await db.query('SELECT COUNT(*)::int AS n FROM products')).rows[0].n
+  let count
+  try {
+    count = await countProducts()
+  } catch (err) {
+    if (err.code !== '42P01' && !/does not exist/i.test(err.message)) throw err
+    await applySchema(db) // first run: the tables don't exist yet
+    count = await countProducts()
+  }
+  if (Number(count) === 0) {
+    const { seedDatabase } = await import('./seed.js')
+    const { todayIn } = await import('./dates.js')
+    await seedDatabase(db, today ?? todayIn())
+    return { seeded: true }
+  }
+  return { seeded: false }
+}
+
 /** An in-memory Postgres (pg-mem) for tests and for running locally without a database. */
 export async function createMemoryDb() {
   const { newDb } = await import('pg-mem')

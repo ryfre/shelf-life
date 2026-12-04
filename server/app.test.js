@@ -187,6 +187,17 @@ describe('reports', () => {
     await locked.post('/api/demo/reset').expect(403)
   })
 
+  it('sets up an empty database once and leaves existing data alone', async () => {
+    const { ensureDatabase } = await import('./db.js')
+    const { newDb } = await import('pg-mem')
+    const { Pool } = newDb().adapters.createPg()
+    const db = new Pool() // no tables yet
+    expect(await ensureDatabase(db, TODAY)).toEqual({ seeded: true })
+    expect(await ensureDatabase(db, TODAY)).toEqual({ seeded: false })
+    const { rows } = await db.query('SELECT COUNT(*)::int AS n FROM products')
+    expect(rows[0].n).toBe(SEED_PRODUCTS.length)
+  })
+
   it('answers unknown API routes and bad JSON with JSON errors', async () => {
     const { api } = await setup({ seed: false })
     const res = await api.get('/api/nope').expect(404)

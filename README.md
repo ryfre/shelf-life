@@ -2,7 +2,7 @@
 
 **A perishable-inventory and shrink tracker for a grocery fresh department. Built with React, Redux Toolkit, Express, and PostgreSQL.**
 
-🔗 **Live demo:** LIVE_URL (it's a shared demo, so use **Reset demo data** in the footer anytime)
+🔗 **Live demo:** https://shelf-life-pied.vercel.app (it's a shared demo, so use **Reset demo data** in the footer anytime)
 
 ![Shelf Life dashboard showing today's date check and action list](docs/screenshot.jpg)
 
@@ -33,13 +33,13 @@ Shelf Life is my take on making that routine faster and more visible. It tells y
 | Frontend | React 19, React Router 7, **Redux Toolkit** (RTK Query + a toast slice), Vite |
 | Backend | **Node.js + Express 5** REST API |
 | Database | **PostgreSQL** ([Neon](https://neon.com) free tier) with the `pg` driver and hand-written SQL |
-| Testing | Vitest, Supertest, React Testing Library, [pg-mem](https://github.com/oguimbal/pg-mem) in-memory Postgres (33 tests) |
+| Testing | Vitest, Supertest, React Testing Library, [pg-mem](https://github.com/oguimbal/pg-mem) in-memory Postgres (34 tests) |
 | Hosting | Vercel free Hobby plan: static frontend plus the Express app as a serverless function |
 
 ## Architecture
 
 ```
-api/index.js          Vercel entry point: exports the Express app
+api/index.js          Vercel entry point: sets up the database on first request, then runs the Express app
 server/
 ├── app.js            Express routes, validation, error handling
 ├── schema.sql        tables, constraints, and indexes
